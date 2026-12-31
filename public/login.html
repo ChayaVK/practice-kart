@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Practice Kart - Log in</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><strong>Practice Kart</strong></header>
+<main><div class="card"><h1>Log in</h1>
+  <form id="form">
+    <label for="email">Email</label><input id="email" type="email" required>
+    <label for="password">Password</label><input id="password" type="password" required>
+    <p><button>Log in</button></p>
+  </form>
+  <p id="message" role="alert"></p></div></main>
+<script>
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    message.textContent = '';
+    const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email.value, password: password.value }) });
+    const body = await res.json();
+    if (!res.ok) { message.textContent = body.error; return; }
+    localStorage.setItem('token', body.token); localStorage.setItem('name', body.name);
+    location.href = 'shop.html';
+  });
+</script></body></html>

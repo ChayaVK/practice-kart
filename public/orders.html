@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Practice Kart - My orders</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><strong>Practice Kart</strong><a href="shop.html">Shop</a><a href="orders.html">My orders</a></header>
+<main><h1>My orders</h1><p id="error" role="alert"></p><p id="empty"></p>
+  <table><thead><tr><th>Order</th><th>Product</th><th>Quantity</th><th>Total</th><th>Status</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table></main>
+<script>
+  const token = localStorage.getItem('token');
+  if (!token) location.href = 'login.html';
+  const headers = { Authorization: 'Bearer ' + token };
+  async function load() {
+    const items = await (await fetch('/api/orders', { headers })).json();
+    rows.innerHTML = ''; empty.textContent = items.length ? '' : 'You have no orders yet';
+    for (const o of items) {
+      const tr = rows.insertRow();
+      for (const v of [o.id, o.product, o.quantity, '₹' + o.total, o.status]) tr.insertCell().textContent = v;
+      const c = tr.insertCell();
+      if (o.status === 'PLACED') { const s = document.createElement('select'); s.setAttribute('aria-label', `Reason for order ${o.id}`);
+        for (const r of ['', 'Changed my mind', 'Ordered by mistake', 'Found a better price']) s.add(new Option(r || 'Select a reason', r));
+        const b = document.createElement('button'); b.textContent = `Cancel order ${o.id}`;
+        b.onclick = async () => { error.textContent = ''; const res = await fetch(`/api/orders/${o.id}/cancel`, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify({ reason: s.value }) });
+          if (res.ok) load(); else error.textContent = (await res.json()).error; }; c.append(s, b); }
+    }
+  }
+  load();
+</script></body></html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Practice Kart - Shop</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><strong>Practice Kart</strong><span id="hello"></span><a href="shop.html">Shop</a><a href="orders.html">My orders</a></header>
+<main><h1>Products</h1><div id="list"></div>
+  <div class="card"><h2>Checkout</h2>
+    <p id="chosen">No product selected</p>
+    <label for="quantity">Quantity</label><input id="quantity" type="number" value="1">
+    <label for="coupon">Coupon code</label><input id="coupon">
+    <p><button id="place">Place order</button></p>
+    <p id="ok" role="status"></p><p id="error" role="alert"></p></div></main>
+<script>
+  const token = localStorage.getItem('token');
+  if (!token) location.href = 'login.html';
+  hello.textContent = 'Hello, ' + localStorage.getItem('name');
+  let product;
+  fetch('/api/products').then((r) => r.json()).then((items) => items.forEach((p) => {
+    const row = document.createElement('div'); row.className = 'card product';
+    row.innerHTML = `<span>${p.name} - ₹${p.price}</span>`;
+    const b = document.createElement('button'); b.textContent = `Select ${p.name}`;
+    b.onclick = () => { product = p.name; chosen.textContent = `Selected: ${p.name}`; };
+    row.append(b); list.append(row);
+  }));
+  place.onclick = async () => {
+    ok.textContent = ''; error.textContent = '';
+    const res = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify({ product, quantity: Number(quantity.value), coupon: coupon.value }) });
+    const body = await res.json();
+    if (res.ok) ok.textContent = `Order ${body.id} placed. Total: ₹${body.total}`; else error.textContent = body.error;
+  };
+</script></body></html>
